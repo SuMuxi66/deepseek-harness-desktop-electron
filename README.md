@@ -74,6 +74,22 @@ npm run dist         # NSIS 安装包 → release/DeepSeek Harness Setup <ver>.e
 Electron 的 Node 都会触发，浏览器版 `dsh web` 同样受影响），修复应在上游
 （koffi 版本 / `readUtf16` 实现）。设置 `DSH_DESKTOP_NATIVE_PICKER=1` 可切回原生对话框。
 
+## 功能测试
+
+仓库内置了基于 Playwright 的 Electron 驱动测试（针对已安装的程序）：
+
+```sh
+$env:DEEPSEEK_API_KEY = "sk-…"   # 真实对话用例需要
+node scripts/e2e-main.mjs   # 冒烟：启动/侧边栏/设置/选择器/输入/清理
+node scripts/e2e-real.mjs   # 真实端到端：选工作区 → 发消息 → 等 AI 回复
+node scripts/e2e-deep.mjs   # 深度：轨迹/消息操作/持久化/模型页/主题/单实例
+node scripts/e2e-misc.mjs   # 杂项：插件页/预设页
+node scripts/e2e-crash.mjs  # 容错：杀 dsh 子进程，应用应弹错退出而非挂死
+```
+
+默认驱动 `E:\deepseekharness\DeepSeek Harness\DeepSeek Harness.exe`，
+可用环境变量 `E2E_EXE` 覆盖。截图与现场文本输出到 `test-artifacts/`（不入库）。
+
 ## 已知限制
 
 - **每个 `DSH_HOME` 同时只能跑一个实例**：桌面端与 CLI 默认共享 `~/.dsh`，
