@@ -1,0 +1,37 @@
+# DeepSeek Harness desktop shell — electron-builder configuration.
+# `npm run dist` produces the installer under release/; `npm run dist:dir`
+# produces the unpacked app for quick verification.
+appId: ai.deepseek.harness
+productName: DeepSeek Harness
+# No asar: the harness's profile heal step creates junctions into the dsh
+# install tree ($DSH_HOME/profiles/node_modules), and a Windows junction
+# cannot point at an asar virtual path — with asar enabled every such link is
+# dangling and bare plugin names fail to resolve from the profile directory.
+asar: false
+# Native deps (node-pty, koffi, node-addon-require-builtin, sharp) ship
+# platform prebuilds; rebuilding from source needs a full node-gyp toolchain
+# and trips over the monorepo workspace-root detection.
+npmRebuild: false
+directories:
+  output: release
+files:
+  - lib/**/*
+  - package.json
+win:
+  icon: build/icon.ico
+  # Skip code signing only: rcedit still applies the icon and version
+  # metadata. Needs the winCodeSign binary (downloaded via the binaries
+  # mirror), unlike signAndEditExecutable: false which skipped everything.
+  signExecutable: false
+  target:
+    - nsis
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+mac:
+  target:
+    - dmg
+linux:
+  target:
+    - AppImage
